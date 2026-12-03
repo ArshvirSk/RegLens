@@ -1,3 +1,5 @@
+<!-- Banner: add docs/banner.png here -->
+
 # RegLens
 
 Cited, temporally-aware question answering over Indian banking regulation (RBI, SEBI) and
@@ -7,6 +9,10 @@ golden eval set before it stays.
 
 > **Informational only. Not legal or investment advice.** RegLens cites public documents;
 > it does not give advice, recommendations, or trading signals.
+
+## Screenshots
+
+Not included. RegLens is at Phase 0: the FastAPI service exposes `/health` and `/docs`, and `POST /ask` deliberately returns `501` until the Phase 1 pipeline exists, so there is no UI to capture yet.
 
 ## Status
 
