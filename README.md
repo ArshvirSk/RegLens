@@ -12,22 +12,32 @@ golden eval set before it stays.
 
 ## Screenshots
 
-Not included. RegLens is at Phase 0: the FastAPI service exposes `/health` and `/docs`, and `POST /ask` deliberately returns `501` until the Phase 1 pipeline exists, so there is no UI to capture yet.
+Captured from the local Compose stack (`docker compose up -d --build`: pgvector Postgres, FastAPI, Next.js) at `localhost:3000`.
+
+| | |
+|---|---|
+| ![Home: stack status](docs/screenshots/01-home.png) | ![Ask page](docs/screenshots/04-chat.png) |
+| The home page reads live stack status from `/health`: environment, corpus version, experiment config and database. | `/chat` — the question box wired to `POST /ask`. |
+| ![API reference](docs/screenshots/02-api-docs.png) | ![Health endpoint](docs/screenshots/03-health.png) |
+| FastAPI's generated reference at `/docs`. | `/health` as JSON, which is what the status cards read. |
+
+The vectors page (`/vectors`) was left out: it fits a PCA frame over embeddings, and the local database has no indexed corpus yet, so it never leaves its loading state.
 
 ## Status
 
 | Phase | Scope | State |
 |---|---|---|
 | 0 | Foundations: repo, Compose stack, typed config, experiment configs, corpus manifest + fetcher, tracing skeleton, CI | **done** |
-| 1 | Naive baseline (fixed chunks, dense retrieval, grounded answers) + 40-question eval | not started |
-| 2 | Retrieval quality ablations (clause/speaker chunking, BM25, RRF, rerank, rewriting, second embedding model) | not started |
+| 1 | Naive baseline (fixed chunks, dense retrieval, grounded answers) + 40-question eval | **done** |
+| 2 | Retrieval quality ablations (clause/speaker chunking, BM25, RRF, rerank, rewriting, second embedding model) | next |
 | 3 | Metric extraction, as-of temporal filtering, LangGraph routing, safe text-to-SQL | not started |
 | 4 | Citation verifier, calibrated refusals, Next.js UI with PDF source view, refresh job, dashboard | not started |
 | 5 | Held-out eval, failure analysis, regression gate, write-up | not started |
 
-`POST /ask` currently returns **HTTP 501** with an explicit "arrives in Phase 1" body. That
-is deliberate: an endpoint with no pipeline behind it must fail loudly rather than return
-an unsourced answer.
+`POST /ask` runs the Phase 1 pipeline (chunking, dense retrieval, grounded answer) and
+requires a Gemini API key with quota. On the machine used for this audit the key was out of
+prepaid credits, so the endpoint answered `pipeline failed: 402 RESOURCE_EXHAUSTED` rather
+than an answer. It fails loudly instead of returning an unsourced one.
 
 ## Quickstart
 
